@@ -7,7 +7,7 @@ import { Photo } from "@/components/ui/photo";
 import { Byline } from "@/components/ui/byline";
 import { CategoryMark, categoryKey } from "@/components/ui/category-mark";
 import { articleHref, cleanText, formatReadingTime, hasKhmerText } from "@/lib/format";
-import { localizeCategory, localizeDesk } from "@/lib/i18n";
+import { localizeCategory, localizeDesk } from "@/lib/i18n-labels";
 
 export type NewsCardVariant = "hero" | "feature" | "standard" | "compact" | "list" | "text";
 

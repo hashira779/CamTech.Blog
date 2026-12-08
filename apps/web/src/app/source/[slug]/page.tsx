@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
@@ -11,6 +12,25 @@ import { NewsCard } from "@/components/shared/news-card";
 import { cleanText, humanize } from "@/lib/format";
 
 export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const source = await getSourceBySlug(slug);
+  if (!source) return { title: "Source Not Found", robots: { index: false, follow: false } };
+
+  return {
+    title: `${source.name} — Source Registry`,
+    description:
+      cleanText(source.license_notes) ||
+      `Source registry profile and stories attributed to ${source.name} on CamTech.Blog.`,
+    alternates: { canonical: `/source/${source.slug}` },
+    robots: { index: false, follow: true },
+  };
+}
 
 function trustTone(trustLevel: string) {
   const v = trustLevel.toLowerCase();

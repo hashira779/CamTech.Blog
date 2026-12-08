@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/layout/page-header";
+
+export const metadata: Metadata = {
+  title: "Terms of Service",
+  description:
+    "Terms of service, fair attribution rules, and usage policies for CamTech.Blog news summaries, travel guides, and browser utilities.",
+  alternates: { canonical: "/terms" },
+};
 
 /**
  * Terms of service.

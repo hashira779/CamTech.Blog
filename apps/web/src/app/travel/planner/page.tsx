@@ -693,10 +693,81 @@ function Planner() {
   );
 }
 
+function PlannerFallback() {
+  return (
+    <div className="min-h-[60vh] bg-background">
+      <div className="container-page py-10 sm:py-14">
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent">
+          Cambodia Travel Planner
+        </p>
+        <h1 className="mt-2 font-display text-3xl leading-tight tracking-tight text-foreground sm:text-4xl">
+          Build a day-by-day Cambodia itinerary
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          Loading interactive itinerary builder… Choose any Cambodian province, trip length, pace,
+          and interests to generate an editable route directly from our directory of mapped places.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function TripPlannerPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-background" />}>
-      <Planner />
-    </Suspense>
+    <>
+      <Suspense fallback={<PlannerFallback />}>
+        <Planner />
+      </Suspense>
+      <section className="it-no-print border-t border-border bg-surface-muted/40 py-10 sm:py-12">
+        <div className="container-page max-w-4xl space-y-6">
+          <div className="space-y-2">
+            <h2 className="font-display text-2xl tracking-tight text-foreground">
+              How this Cambodia trip planner works
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Every generated itinerary is assembled locally in your browser from real places in the
+              CamTech.Blog Cambodia directory — including temples, waterfalls, beaches, museums,
+              markets, and local restaurants across all 25 provinces and municipalities.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl border border-border bg-card p-4">
+              <h3 className="text-sm font-semibold text-foreground">1. Pick province &amp; pace</h3>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Start with popular hubs like Siem Reap, Phnom Penh, Kampot, Kep, or Mondulkiri. Pick
+                a relaxed (2 stops/day), balanced (3 stops/day), or full (4 stops/day) schedule.
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-4">
+              <h3 className="text-sm font-semibold text-foreground">2. Match your interests</h3>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Filter stops by temples, beaches, nature, food, culture, or family-friendly places,
+                and narrow down using each listing&rsquo;s recorded price level.
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-4">
+              <h3 className="text-sm font-semibold text-foreground">3. Edit, print, or share</h3>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Reorder stops, add custom notes, print a clean copy, save plans privately in your
+                browser, or share an encoded link — no account required.
+              </p>
+            </div>
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Practical note: opening hours, seasonal road conditions (especially in Ratanakiri and
+            Mondulkiri during the May–October wet season), and ticket rules can change. Confirm key
+            details locally before departure, or browse our{" "}
+            <Link href="/travel" className="font-medium text-accent hover:text-foreground">
+              Cambodia destination directory
+            </Link>{" "}
+            and{" "}
+            <Link href="/travel/transport" className="font-medium text-accent hover:text-foreground">
+              intercity transport guide
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
+    </>
   );
 }

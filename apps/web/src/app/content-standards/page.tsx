@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/layout/page-header";
+
+export const metadata: Metadata = {
+  title: "Content Standards & Integrity",
+  description:
+    "Editorial prohibitions, source attribution standards, and quality rules governing published content on CamTech.Blog.",
+  alternates: { canonical: "/content-standards" },
+};
 
 /**
  * Content standards.

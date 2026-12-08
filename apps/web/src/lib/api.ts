@@ -21,7 +21,7 @@ import {
   TravelEvent
 } from "@/types";
 import { fetchWithSWR } from "./api-cache";
-import { ALL_TOOLS } from "./tools-data";
+import { ALL_TOOLS, isRetiredToolSlug } from "./tools-data";
 
 
 export const API_BASE = typeof window === "undefined"
@@ -112,8 +112,9 @@ export async function getDiscoveryBySlug(slug: string): Promise<Discovery | null
 
 export async function getTools(): Promise<Tool[]> {
   const url = `${API_BASE}/tools`;
-  const dbTools = await fetchWithFallback<Tool[]>(url, []);
-  if (!dbTools || dbTools.length === 0) {
+  const rawDbTools = await fetchWithFallback<Tool[]>(url, []);
+  const dbTools = (rawDbTools || []).filter((t) => !isRetiredToolSlug(t.slug));
+  if (dbTools.length === 0) {
     return ALL_TOOLS;
   }
   const existingSlugs = new Set(dbTools.map((t) => t.slug));
@@ -122,6 +123,7 @@ export async function getTools(): Promise<Tool[]> {
 }
 
 export async function getToolBySlug(slug: string): Promise<Tool | null> {
+  if (isRetiredToolSlug(slug)) return null;
   const remote = await fetchNullableWithFallback<Tool>(`${API_BASE}/tools/${slug}`);
   if (remote) return remote;
   return ALL_TOOLS.find((t) => t.slug === slug) || null;

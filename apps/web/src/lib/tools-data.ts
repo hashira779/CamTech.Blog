@@ -1,4 +1,22 @@
-import { Tool } from "@/types";
+import type { Tool } from "@/types";
+
+/** Slugs retired from the public toolbox (excluded even if present in older DB rows). */
+export const RETIRED_TOOL_SLUGS = new Set([
+  "universal-video-downloader",
+  "video-audio-downloader",
+  "tiktok-downloader",
+  "youtube-downloader",
+]);
+
+export function isRetiredToolSlug(slug: string | null | undefined): boolean {
+  return RETIRED_TOOL_SLUGS.has(String(slug || "").trim().toLowerCase());
+}
+
+/** Thin search wrappers kept accessible directly, but omitted from sitemap / search indexing. */
+export const NOINDEX_TOOL_SLUGS = new Set([
+  "knowledge-search-tool",
+  "knowledge-search",
+]);
 
 export const ALL_TOOLS: Tool[] = [
   {
@@ -13,19 +31,6 @@ export const ALL_TOOLS: Tool[] = [
     is_popular: false,
     usage_count: 0,
     version: "1.0",
-  },
-  // --- UNIVERSAL MEDIA & EVERYDAY UTILITIES ---
-  {
-    id: "tool-universal-downloader",
-    slug: "universal-video-downloader",
-    name: "Universal Video & Audio Downloader (TikTok, YouTube, FB, IG)",
-    name_km: "កម្មវិធីទាញយកវីដេអូ និងតន្ត្រីគ្រប់ Platform (TikTok, YouTube, FB, IG)",
-    category: "IMAGE",
-    description: "Download watermark-free videos and high-quality MP3 audio from TikTok, YouTube, Facebook, Instagram Reels, Twitter/X, and Douyin in 1080p, 720p, 480p, and MP3 audio.",
-    icon: "Video",
-    is_popular: true,
-    usage_count: 54200,
-    version: "3.0",
   },
   // --- CAMBODIA EVERYDAY UTILITIES & CALCULATORS ---
   {

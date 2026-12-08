@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/layout/page-header";
+
+export const metadata: Metadata = {
+  title: "Cookie & Consent Policy",
+  description:
+    "Browser storage keys, preference settings, and third-party advertising cookie disclosures for CamTech.Blog.",
+  alternates: { canonical: "/cookie-policy" },
+};
 
 /**
  * Cookie & consent policy.

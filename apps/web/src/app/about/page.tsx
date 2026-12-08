@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/layout/page-header";
+
+export const metadata: Metadata = {
+  title: "About CamTech.Blog",
+  description:
+    "About CamTech.Blog — practical Cambodia travel guides, bilingual browser utilities, technology explainers, and attributed news summaries rooted in Phnom Penh.",
+  alternates: { canonical: "/about" },
+};
 
 /**
  * About.

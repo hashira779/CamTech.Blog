@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Search",
   description:
     "One search across news, visual discoveries, travel provinces, places, guides, events, tools and authors.",
+  robots: { index: false, follow: true },
 };
 
 export const dynamic = "force-dynamic";

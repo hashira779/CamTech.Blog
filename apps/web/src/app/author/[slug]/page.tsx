@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAuthorBySlug, getArticles } from "@/lib/api";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
@@ -9,6 +10,25 @@ import { cleanText, formatCount } from "@/lib/format";
 import { escapeJsonForScript } from "@/lib/sanitize";
 
 export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const author = await getAuthorBySlug(slug);
+  if (!author) return { title: "Author Not Found", robots: { index: false, follow: false } };
+
+  const bio = cleanText(author.bio);
+  const isAutomatedDesk = author.slug === "ai-editorial-desk";
+  return {
+    title: `${author.name} — Author Archive`,
+    description: bio || `Published stories attributed to ${author.name} on CamTech.Blog.`,
+    alternates: { canonical: `/author/${author.slug}` },
+    ...(isAutomatedDesk ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 /**
  * Author masthead + archive.
@@ -124,9 +144,9 @@ export default async function AuthorProfilePage({
         dangerouslySetInnerHTML={{
           __html: escapeJsonForScript({
             "@context": "https://schema.org",
-            "@type": "Person",
+            "@type": author.slug === "ai-editorial-desk" ? "Organization" : "Person",
             name: author.name,
-            jobTitle: author.role,
+            ...(author.slug === "ai-editorial-desk" ? {} : { jobTitle: author.role }),
             description: author.bio,
             knowsAbout: author.expertise,
           }),

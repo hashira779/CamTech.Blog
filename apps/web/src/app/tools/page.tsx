@@ -5,8 +5,9 @@ import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/layout/page-header";
 
 export const metadata: Metadata = {
-  title: "CamTech Toolbox — 2026 Developer & Everyday Utilities",
-  description: "Browse high-speed media downloaders, Bakong KHQR generator, salary tax calculators, and developer utilities. Zero accounts, 100% private.",
+  title: "CamTech Toolbox — Cambodia Calculators & Everyday Browser Tools",
+  description:
+    "Free browser-based bilingual CV builder, Cambodia salary and property transfer tax calculators, EDC electricity tariff estimators, image tools, and developer utilities. No account required.",
   alternates: { canonical: "/tools" },
 };
 export const dynamic = "force-dynamic";

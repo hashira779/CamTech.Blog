@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/layout/page-header";
+
+export const metadata: Metadata = {
+  title: "Corrections & Retraction Policy",
+  description:
+    "How CamTech.Blog receives error reports, investigates inaccuracies, and publishes transparent corrections or retractions.",
+  alternates: { canonical: "/corrections-policy" },
+};
 
 /**
  * Corrections policy.

@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/layout/page-header";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description:
+    "How CamTech.Blog handles telemetry, local browser storage, client-side tools, and third-party advertising cookies such as Google AdSense.",
+  alternates: { canonical: "/privacy" },
+};
 
 /**
  * Privacy policy.

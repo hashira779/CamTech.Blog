@@ -27,10 +27,11 @@ export function StatusBadge({ status, size = "sm", showIcon = true }: StatusBadg
 
   switch (normalized) {
     case "verified":
+    case "ground_verified":
       return (
         <Badge variant="success" size={size}>
           {showIcon && <ShieldCheck size={DESIGN_TOKENS.iconSize.xs} />}
-          Verified
+          {normalized === "ground_verified" ? "Field Verified" : "Verified"}
         </Badge>
       );
     case "active":
@@ -51,10 +52,22 @@ export function StatusBadge({ status, size = "sm", showIcon = true }: StatusBadg
       );
     case "needs_review":
     case "unverified":
+    case "ai_generated":
       return (
         <Badge variant="warning" size={size}>
           {showIcon && <AlertTriangle size={DESIGN_TOKENS.iconSize.xs} />}
-          {normalized === "unverified" ? "Unverified" : "Needs Review"}
+          {normalized === "unverified"
+            ? "Unverified"
+            : normalized === "ai_generated"
+              ? "Draft listing"
+              : "Needs Review"}
+        </Badge>
+      );
+    case "ai_updated":
+      return (
+        <Badge variant="secondary" size={size}>
+          {showIcon && <Clock size={DESIGN_TOKENS.iconSize.xs} />}
+          Recently updated
         </Badge>
       );
     case "closed":
@@ -73,11 +86,13 @@ export function StatusBadge({ status, size = "sm", showIcon = true }: StatusBadg
           {normalized === "merged" ? "Merged" : "Archived"}
         </Badge>
       );
-    default:
+    default: {
+      const label = status.replace(/[_-]+/g, " ").trim().toLowerCase();
       return (
         <Badge variant="secondary" size={size}>
-          {status}
+          {label ? label.charAt(0).toUpperCase() + label.slice(1) : status}
         </Badge>
       );
+    }
   }
 }

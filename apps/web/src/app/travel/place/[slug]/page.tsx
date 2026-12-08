@@ -52,9 +52,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: `/travel/place/${place.slug}`,
       title: place.name,
       description,
-      ...(place.hero_image_url && !isProvinceStandIn(place.hero_image_url) ? { images: [{ url: place.hero_image_url, alt: place.name }] } : {}),
+      ...(place.hero_image_url && !isProvinceStandIn(place.hero_image_url)
+        ? { images: [{ url: normalizeStoredUrl(place.hero_image_url), alt: place.name }] }
+        : {}),
     },
   };
+}
+
+function normalizeStoredUrl(value?: string | null): string {
+  return typeof value === "string" ? value.replace(/&amp;/gi, "&").trim() : "";
 }
 
 function parseJsonArray(value?: string | null): string[] {
@@ -135,13 +141,18 @@ export default async function PlaceDetailPage({ params }: PageProps) {
   const amenities = parseJsonArray(place.amenities_json);
   const tags = parseJsonArray(place.tags_json);
 
-  const gallery = parseJsonArray(place.gallery_json);
+  const gallery = parseJsonArray(place.gallery_json).map(normalizeStoredUrl).filter(Boolean);
+  const normalizedHero = normalizeStoredUrl(place.hero_image_url);
   // The hero is usually the first gallery frame; count each URL once.
   // A province cover used as this row's hero is not a photograph of the place (see lib/travel/photo).
-  const images = Array.from(new Set([place.hero_image_url, ...gallery].filter(Boolean) as string[])).filter(
+  const images = Array.from(new Set([normalizedHero, ...gallery].filter(Boolean))).filter(
     (src) => !isProvinceStandIn(src)
   );
   const [lead, ...rest] = images;
+  const isVerifiedRecord = ["VERIFIED", "GROUND_VERIFIED"].includes(
+    String(place.verification_status || "").toUpperCase()
+  );
+  const photoAdjective = isVerifiedRecord ? "verified photograph" : "photograph";
 
   // Other places in the same province. With coordinates on both sides they are ordered by
   // straight-line distance (and labelled so); otherwise in the order the directory returns them.
@@ -240,8 +251,8 @@ export default async function PlaceDetailPage({ params }: PageProps) {
           <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
             <span className="tabular-nums">
               {images.length > 0
-                ? `${images.length} verified photograph${images.length === 1 ? "" : "s"}`
-                : "No verified photograph yet"}
+                ? `${images.length} ${photoAdjective}${images.length === 1 ? "" : "s"}`
+                : "No photograph recorded yet"}
             </span>
             <span aria-hidden="true">·</span>
             <span>Status: {humanize(place.status.toLowerCase())}</span>
@@ -291,7 +302,11 @@ export default async function PlaceDetailPage({ params }: PageProps) {
           <SectionHeader
             label="Photographs"
             title={images.length > 0 ? `${place.name}, as photographed` : "Nothing to show yet"}
-            description="Galleries on this site hold only images verified to depict the place itself. An empty gallery is a real state, not a loading problem — and it is never padded with a stock picture."
+            description={
+              isVerifiedRecord
+                ? "Verified photographs depicting this location. An empty gallery is normal when no photograph has been confirmed yet."
+                : "Submitted or directory-matched photographs for this draft listing. Help us confirm or replace any image via the suggestion link below."
+            }
           />
 
           {images.length === 0 ? (
@@ -337,13 +352,13 @@ export default async function PlaceDetailPage({ params }: PageProps) {
                       href={img}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Open verified photograph ${idx + 2} of ${images.length}`}
+                      aria-label={`Open ${photoAdjective} ${idx + 2} of ${images.length}`}
                       className="group block w-32 shrink-0 overflow-hidden rounded-md border border-border bg-card transition-colors hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-40"
                     >
                       <span className="block aspect-[4/3] bg-surface-muted">
                         <PhotoFill
                           src={img}
-                          alt={`${place.name} — verified photograph ${idx + 2}`}
+                          alt={`${place.name} — ${photoAdjective} ${idx + 2}`}
                           compact
                           className="photo-zoom h-full w-full object-cover"
                         />
@@ -355,7 +370,7 @@ export default async function PlaceDetailPage({ params }: PageProps) {
 
               <figcaption className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                 <span className="tabular-nums">
-                  {images.length} verified photograph{images.length === 1 ? "" : "s"} in this record
+                  {images.length} {photoAdjective}{images.length === 1 ? "" : "s"} in this record
                 </span>
                 {rest.length > 0 && <span aria-hidden="true">·</span>}
                 {rest.length > 0 && <span>Select a frame to open the original</span>}

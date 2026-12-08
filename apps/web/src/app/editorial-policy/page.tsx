@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/layout/page-header";
+
+export const metadata: Metadata = {
+  title: "Editorial & AI Policy",
+  description:
+    "How CamTech.Blog verifies information, attributes external news sources, oversees AI-assisted drafting with human review, and keeps reporting neutral.",
+  alternates: { canonical: "/editorial-policy" },
+};
 
 /**
  * Editorial & AI policy.

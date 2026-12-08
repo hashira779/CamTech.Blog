@@ -8,7 +8,7 @@ import {
   LayoutGrid,
   Calculator,
   Code2,
-  Video,
+  Image as ImageIcon,
   FileText,
   ArrowRight,
   Zap,
@@ -18,21 +18,14 @@ import {
   LayoutTemplate,
   Languages,
   QrCode,
+  Building2,
 } from "lucide-react";
 import type { Tool } from "@/types";
 import { ToolCard } from "@/components/shared/tool-card";
-import {
-  TikTokBrandIcon,
-  YouTubeBrandIcon,
-  FacebookBrandIcon,
-  InstagramBrandIcon,
-  XTwitterBrandIcon,
-  DouyinBrandIcon,
-} from "@/components/tools/UniversalVideoDownloader";
 
 const groups = [
   { key: "ALL", label: "All utilities", icon: LayoutGrid },
-  { key: "IMAGE", label: "Media & Video", icon: Video },
+  { key: "IMAGE", label: "Image & Media", icon: ImageIcon },
   { key: "CALCULATOR", label: "Calculators", icon: Calculator },
   { key: "DEVELOPER", label: "Developer", icon: Code2 },
   { key: "TEXT", label: "Writing & text", icon: FileText },
@@ -57,14 +50,14 @@ export function ToolLibrary({ tools }: { tools: Tool[] }) {
 
   // Featured utilities for the top Bento Spotlight (CV Builder promoted as #1 top flagship tool)
   const cvTool = tools.find((t) => t.slug === "cv-builder");
-  const videoTool = tools.find((t) => t.slug === "universal-video-downloader");
+  const propertyTaxTool = tools.find((t) => t.slug === "cambodia-property-tax-calculator");
   const taxTool = tools.find((t) => t.slug === "cambodia-salary-tax-calculator");
   const edcTool = tools.find((t) => t.slug === "edc-electricity-calculator");
   const changeTool = tools.find((t) => t.slug === "cambodia-change-calculator");
 
   const bentoHeroSlugs = new Set([
     "cv-builder",
-    "universal-video-downloader",
+    "cambodia-property-tax-calculator",
     "cambodia-salary-tax-calculator",
     "edc-electricity-calculator",
     "cambodia-change-calculator",
@@ -101,7 +94,7 @@ export function ToolLibrary({ tools }: { tools: Tool[] }) {
               type="text"
               role="searchbox"
               aria-label="Search tools"
-              placeholder="Search tools by name, platform (TikTok, YouTube, Tax, EDC) or keyword..."
+              placeholder="Search tools by name or keyword (CV, Tax, Property, EDC, JSON, QR)..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="w-full bg-transparent py-3.5 pl-3 pr-10 text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground/60 sm:text-base"
@@ -163,7 +156,7 @@ export function ToolLibrary({ tools }: { tools: Tool[] }) {
             {/* ── #1 Top Tool: Free Khmer & English CV Builder (Full Width Top Card) ── */}
             {cvTool && (
               <Link
-                href="/tools/cv-builder"
+                href="/cv-builder"
                 className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border-strong bg-surface p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/40 hover:shadow-sm md:col-span-3"
               >
                 <div className="space-y-4">
@@ -210,62 +203,35 @@ export function ToolLibrary({ tools }: { tools: Tool[] }) {
               </Link>
             )}
 
-            {/* ── Bento Card 1: Universal Video Downloader (Spans 2 Cols) ── */}
-            {videoTool && (
+            {/* ── Bento Card 1: Cambodia Property Transfer Tax (Spans 2 Cols) ── */}
+            {propertyTaxTool && (
               <Link
-                href="/tools/universal-video-downloader"
+                href="/tools/cambodia-property-tax-calculator"
                 className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-surface p-6 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-xs md:col-span-2"
               >
                 <div className="space-y-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-full border border-border bg-surface-muted px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Media Extractor
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-muted px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <Building2 size={12} aria-hidden="true" />
+                      GDT Property Tax
                     </span>
                     <span className="font-mono text-[11px] text-muted-foreground">
-                      1080p Full HD · MP3 Audio
+                      4% Stamp Duty · Hard &amp; Soft Title
                     </span>
                   </div>
 
                   <div className="space-y-1.5">
                     <h4 className="font-serif text-xl font-bold text-foreground transition-colors group-hover:text-accent sm:text-2xl">
-                      Universal Video &amp; Audio Downloader
+                      Cambodia Real Estate &amp; Property Transfer Tax
                     </h4>
                     <p className="max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                      Download watermark-free videos and high-quality MP3 audio from TikTok, YouTube, Facebook, Instagram Reels, Twitter/X, and Douyin without software installation.
+                      Estimate 4% Stamp Duty, direct-relative gift and inheritance exemptions, cadastral registration fees, and capital gains tax breakdowns in USD and KHR.
                     </p>
-                  </div>
-
-                  {/* Brand Vector SVGs */}
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-surface-muted/60 px-2 py-1 text-xs font-medium text-foreground">
-                      <TikTokBrandIcon className="h-3.5 w-3.5" />
-                      <span>TikTok</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-surface-muted/60 px-2 py-1 text-xs font-medium text-foreground">
-                      <YouTubeBrandIcon className="h-3.5 w-3.5" />
-                      <span>YouTube</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-surface-muted/60 px-2 py-1 text-xs font-medium text-foreground">
-                      <FacebookBrandIcon className="h-3.5 w-3.5" />
-                      <span>Facebook</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-surface-muted/60 px-2 py-1 text-xs font-medium text-foreground">
-                      <InstagramBrandIcon className="h-3.5 w-3.5" />
-                      <span>Instagram</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-surface-muted/60 px-2 py-1 text-xs font-medium text-foreground">
-                      <XTwitterBrandIcon className="h-3.5 w-3.5" />
-                      <span>Twitter / X</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-surface-muted/60 px-2 py-1 text-xs font-medium text-foreground">
-                      <DouyinBrandIcon className="h-3.5 w-3.5" />
-                      <span>Douyin</span>
-                    </span>
                   </div>
                 </div>
 
                 <div className="mt-5 flex items-center justify-between border-t border-border/60 pt-3.5 text-xs font-semibold text-accent">
-                  <span>Open Downloader</span>
+                  <span>Calculate Transfer Tax</span>
                   <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" />
                 </div>
               </Link>
