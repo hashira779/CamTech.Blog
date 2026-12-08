@@ -53,6 +53,9 @@ DEFAULTS = {
     "AUTOPILOT_REDRAFT_ENABLED": "true",         # re-write held local/fallback drafts with AI
     "AUTOPILOT_MAX_REDRAFT_PER_RUN": "5",        # AI calls per worker cycle for re-drafting
     "AUTOPILOT_ARCHIVE_AFTER_DAYS": "7",         # stale AI drafts / rejected -> ARCHIVED
+    "AUTOPILOT_ARCHIVE_OLD_PUBLISHED_ENABLED": "false",  # opt-in: auto-archive old low-view RSS articles
+    "AUTOPILOT_ARCHIVE_OLD_PUBLISHED_DAYS": "30",        # minimum age (days) before archiving low-view RSS news
+    "AUTOPILOT_ARCHIVE_OLD_PUBLISHED_MIN_VIEWS": "5",    # keep any published RSS article with >= N views
     "AUTOPILOT_PURGE_AFTER_DAYS": "30",          # ARCHIVED (never public) -> deleted
     "AUTOPILOT_DISCOVERY_ENABLED": "true",       # AI visual discoveries (Discover section)
     "AUTOPILOT_DISCOVERY_INTERVAL_HOURS": "24",  # how often new discoveries are drafted
@@ -435,6 +438,76 @@ def archive_stale_articles(db: Session) -> dict:
     return {"archived": archived}
 
 
+def archive_low_view_published_articles(db: Session) -> dict:
+    """Reversibly archive old, low-view automated RSS articles while keeping popular/featured stories.
+
+    Safeguards:
+    - Opt-in via ``AUTOPILOT_ARCHIVE_OLD_PUBLISHED_ENABLED`` (default ``false``).
+    - Minimum retention window is clamped to at least 7 days.
+    - Never touches human-written articles (requires ``pipeline == 'rss_ingestion'`` in
+      ``ai_draft_metadata``).
+    - Never touches featured or breaking stories, or any article with shares, saves, or
+      ``views_count >= AUTOPILOT_ARCHIVE_OLD_PUBLISHED_MIN_VIEWS``.
+    - Preserves ``published_at`` so ``purge_old_archived`` never hard-deletes previously public rows.
+    """
+    if not (
+        get_bool(db, "AUTOPILOT_NEWS_ENABLED")
+        and get_bool(db, "AUTOPILOT_ARCHIVE_OLD_PUBLISHED_ENABLED")
+    ):
+        return {"archived": 0, "disabled": True}
+
+    days = max(7, get_int(db, "AUTOPILOT_ARCHIVE_OLD_PUBLISHED_DAYS"))
+    min_views = max(1, get_int(db, "AUTOPILOT_ARCHIVE_OLD_PUBLISHED_MIN_VIEWS"))
+    cutoff = _utcnow_naive() - timedelta(days=days)
+
+    candidates = (
+        db.query(Article)
+        .filter(
+            Article.status == "PUBLISHED",
+            Article.is_featured == False,                # noqa: E712 — always keep featured stories
+            Article.is_breaking == False,                # noqa: E712 — never touch active breaking stories
+            Article.ai_draft_metadata.isnot(None),       # never touch manual human articles
+            Article.published_at.isnot(None),
+            Article.published_at <= cutoff,
+        )
+        .order_by(Article.published_at.asc())
+        .limit(500)
+        .all()
+    )
+
+    archived = 0
+    for article in candidates:
+        if archived >= 200:
+            break
+        meta = _metadata(article)
+        if meta.get("pipeline") != "rss_ingestion":
+            continue
+        views = int(article.views_count or 0)
+        shares = int(article.shares_count or 0)
+        saves = int(article.saves_count or 0)
+        if views >= min_views or shares > 0 or saves > 0:
+            continue
+
+        article.status = "ARCHIVED"
+        article.updated_at = _utcnow_naive()
+        _revision(
+            db,
+            article,
+            "PUBLISHED",
+            "ARCHIVED",
+            f"Autopilot: archived old low-view RSS article ({views} views after {days}+ days)",
+        )
+        _audit(db, "AI_ARCHIVE_LOW_VIEW", article, "PUBLISHED", "ARCHIVED")
+        archived += 1
+
+    if archived:
+        db.commit()
+        logger.info(
+            f"Archived {archived} old low-view RSS articles (older than {days}d, <{min_views} views)."
+        )
+    return {"archived": archived, "days": days, "min_views": min_views}
+
+
 def purge_old_archived(db: Session) -> dict:
     if not get_bool(db, "AUTOPILOT_NEWS_ENABLED"):
         return {"purged": 0, "disabled": True}
@@ -687,6 +760,7 @@ def run_lifecycle(db: Session) -> dict:
     return {
         "publish": auto_publish_ready_drafts(db),
         "archive": archive_stale_articles(db),
+        "archive_old_published": archive_low_view_published_articles(db),
         "purge": purge_old_archived(db),
         "content_publish": publish_ready_content(db),
         "events_expire": expire_ended_events(db),
