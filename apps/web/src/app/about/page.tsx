@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/layout/page-header";
+import { getPublicContactEmail } from "@/lib/contact";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "About CamTech.Blog",
@@ -20,6 +23,7 @@ export const metadata: Metadata = {
  * promise and the mission question that closes the page.
  */
 export default function AboutPage() {
+  const contactEmail = getPublicContactEmail();
   return (
     <div className="flex w-full flex-1 flex-col">
       <PageHeader
@@ -132,7 +136,22 @@ export default function AboutPage() {
               <Link href="/contact" className="text-accent hover:text-foreground">
                 Contact the newsroom
               </Link>{" "}
-              — tips, press releases and partnership enquiries.
+              — tips, press releases and partnership enquiries
+              {contactEmail ? (
+                <>
+                  {" "}
+                  (
+                  <a
+                    href={`mailto:${contactEmail}`}
+                    className="text-accent hover:text-foreground"
+                  >
+                    {contactEmail}
+                  </a>
+                  ).
+                </>
+              ) : (
+                "."
+              )}
             </li>
           </ul>
         </section>

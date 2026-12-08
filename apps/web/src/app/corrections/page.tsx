@@ -1,6 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/layout/page-header";
+import { getPublicContactEmail } from "@/lib/contact";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Corrections & Retractions Log",
+  description:
+    "How to submit a factual correction request to CamTech.Blog and view our public correction log.",
+  alternates: { canonical: "/corrections" },
+};
 
 /**
  * Corrections log.
@@ -13,6 +24,7 @@ import { PageHeader } from "@/components/layout/page-header";
  * article footers point at the process, not at this URL.
  */
 export default function CorrectionsPage() {
+  const contactEmail = getPublicContactEmail();
   return (
     <div className="flex w-full flex-1 flex-col">
       <PageHeader
@@ -34,16 +46,22 @@ export default function CorrectionsPage() {
             URL, the specific text, and the primary source documentation that supports the change.
           </p>
           <p className="text-base leading-relaxed text-foreground">
-            Email{" "}
-            <a
-              href="mailto:corrections@dailydiscovery.com?subject=%5BCorrection%20Request%5D"
-              className="text-accent hover:text-foreground"
-            >
-              corrections@dailydiscovery.com
-            </a>{" "}
-            or use the{" "}
+            {contactEmail ? (
+              <>
+                Email{" "}
+                <a
+                  href={`mailto:${contactEmail}?subject=${encodeURIComponent("[Correction Request]")}`}
+                  className="text-accent hover:text-foreground"
+                >
+                  {contactEmail}
+                </a>{" "}
+                or use the{" "}
+              </>
+            ) : (
+              <>Use the </>
+            )}
             <Link
-              href="/contact?subject=Correction+Request"
+              href="/contact?topic=article"
               className="text-accent hover:text-foreground"
             >
               contact desk

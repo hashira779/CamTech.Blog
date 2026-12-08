@@ -17,7 +17,7 @@ import { FormField, Input } from "@/components/ui/input";
  */
 export function QrCodeGenerator() {
   const { t } = useI18n();
-  const [text, setText] = useState("https://dailydiscovery.com");
+  const [text, setText] = useState("https://camtech.cam");
   const [qrUrl, setQrUrl] = useState("");
   const [copied, setCopied] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);

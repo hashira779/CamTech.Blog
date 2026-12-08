@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/layout/page-header";
+import { getPublicContactEmail } from "@/lib/contact";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Corrections & Retraction Policy",
@@ -18,6 +21,7 @@ export const metadata: Metadata = {
  * which is real, but nothing in it is tamper-evident.
  */
 export default function CorrectionsPolicyPage() {
+  const contactEmail = getPublicContactEmail();
   return (
     <div className="flex w-full flex-1 flex-col">
       <PageHeader
@@ -39,15 +43,26 @@ export default function CorrectionsPolicyPage() {
           </p>
           <div className="border-l-2 border-accent bg-accent-soft/60 p-5">
             <p className="font-mono text-sm leading-relaxed text-foreground">
-              Email:{" "}
-              <a
-                href="mailto:corrections@dailydiscovery.com?subject=%5BCorrection%20Request%5D%20Article%20URL"
-                className="text-accent hover:text-foreground"
-              >
-                corrections@dailydiscovery.com
-              </a>
-              <br />
-              Subject: [Correction Request] Article URL
+              {contactEmail ? (
+                <>
+                  Email:{" "}
+                  <a
+                    href={`mailto:${contactEmail}?subject=${encodeURIComponent("[Correction Request] Article URL")}`}
+                    className="text-accent hover:text-foreground"
+                  >
+                    {contactEmail}
+                  </a>
+                  <br />
+                  Subject: [Correction Request] Article URL
+                </>
+              ) : (
+                <>
+                  Contact desk:{" "}
+                  <Link href="/contact?topic=article" className="text-accent hover:text-foreground">
+                    Submit a correction request
+                  </Link>
+                </>
+              )}
             </p>
           </div>
         </section>
